@@ -33,8 +33,8 @@ retention or clean-up of the log tables, logging of `dbt source freshness`.
 
 | Adapter | Status in 0.1.0 |
 | --- | --- |
-| dbt-duckdb | tested on every pull request |
-| dbt-sqlserver (SQL Server 2019 and 2022) | tested on every pull request |
+| dbt-duckdb | tested on every pull request, on dbt 1.9 and 1.12 |
+| dbt-sqlserver (SQL Server 2019 and 2022) | tested on every pull request, on dbt 1.9 and 1.12 |
 | dbt-fabric | written and reviewed, **not yet run on a real warehouse** |
 | dbt-databricks | written and reviewed, **not yet run on a real warehouse** |
 
@@ -187,6 +187,13 @@ columns = {
 
 `from` and `expr` exclude each other. Expressions are evaluated against the
 source only, before any join, so column names in them are never ambiguous.
+An entry that is not one of these five stops the compilation.
+
+A `key` argument is a dict with one entry, `{'<key column>': '<source column or
+expression>'}`, or just a name when the source column is called the same.
+
+The special values are cut off like any other text: a `text(2)` column holds
+`N/` and `UN`. Give a text column at least three characters or its own values.
 
 ## 7. Generators, full rebuild
 
@@ -205,7 +212,7 @@ None of these sets a materialization. The project decides (the standard says
 Result: the key, the columns, `dbt_batch_id`; one row per source row plus the
 two special members. No deduplication: every source row is in.
 
-### `fact(source, columns, dimensions=[], dates={}, key=none, where=none)`
+### `fact(source, columns, dimensions=none, dates=none, key=none, where=none)`
 
 - `key`: optional `{'<key column>': '<source column or expression>'}`, bigint.
 - `dates`: `{'order_date_key': 'order_date'}`: each becomes a date key.
@@ -225,7 +232,11 @@ two special members. No deduplication: every source row is in.
 Rules of a lookup, in this order: not applicable gives `-1`; unknown gives
 `-2`; a member found gives its key; anything else gives `-2`. Special members
 are never matched (`<dimension key> >= 0`). The same dimension can be looked up
-several times under different `key` names (role-playing).
+several times under different `key` names (role-playing). With several `on`
+fields a member is found only when all of them match; all missing gives `-1`,
+some missing gives `-2`. A code that is an empty text counts as filled. A
+condition given as `not_applicable_when` replaces the default, it is not added
+to it. A dimension that holds two rows for one code repeats the fact row.
 
 With `as_of`: the version whose period holds the moment (from inclusive, to
 exclusive); a missing `as_of` gives the current version; a filled code without
@@ -242,11 +253,14 @@ keeps its name and is stamped by this run. No special members.
 
 `columns` lists the calendar columns to take. Without it the macro reads the
 column list of the calendar relation from the database, so the calendar must
-exist when the model is compiled and `source` must be a relation.
+exist when the model is compiled and `source` must be a relation. `dbt build`
+compiles a model when it runs it, so the calendar is there; `dbt compile` on an
+empty warehouse is not. `where` may use any column of the calendar, also one
+that is not taken.
 
 ## 8. Generators, extensions
 
-### `calendar(start_date, end_date, languages=[], fiscal_year_start_month=none, fiscal_year_label='end', relative=false, timezone='UTC', today=none)`
+### `calendar(start_date, end_date, languages=none, fiscal_year_start_month=none, fiscal_year_label='end', relative=false, timezone='UTC', today=none)`
 
 One row per day from `start_date` to `end_date`, both included. Names come from
 lists inside the package, not from the database's language setting, so every
@@ -268,14 +282,17 @@ Base columns: `date_key`, `calendar_date`, `calendar_year`, `semester_number`,
   (named after the calendar year in which the fiscal year ends, the default)
   or `start`.
 - `relative=true`: adds `relative_day`, `relative_week`, `relative_month`,
-  `relative_quarter`, `relative_year` (0 = current, -1 = previous) and
+  `relative_quarter`, `relative_year` (0 = current, -1 = previous, 1 = next) and
   `is_current_day`, `is_current_week`, `is_current_month`,
   `is_current_quarter`, `is_current_year`. "Today" is the start of the dbt run
   in `timezone`, or the fixed date given as `today` (`'2025-03-15'`), which is
   meant for tests and reproducible reloads. These columns are only right when
   the calendar is rebuilt daily.
 
-The last column is `dbt_batch_id`.
+The last column is `dbt_batch_id`. The range holds at most 99,999 days. The rows
+come from ten digits cross-joined five times, the weekday from the day's number
+in the range, and the ISO week from the Thursday of the day's week, so no
+adapter function decides a value.
 
 ### `dimension_history(source, key, columns, track, durable_key=none, where=none, valid_from='dbt_valid_from', valid_to='dbt_valid_to', valid_to_current=none)`
 
@@ -322,7 +339,12 @@ default or the project's.
   expression) when the source only holds changed rows.
 - `watermark`: a column of the dimension. After the first load only source
   rows with a higher value than the highest one stored are read, plus the
-  members that are flagged deleted, so that a returning member is seen.
+  members that are flagged deleted, so that a returning member is seen. A
+  source row with a missing value there is only read by the first load or a
+  full refresh.
+- A load writes one row per key: a member it writes anyway is never flagged in
+  the same load. The special members are written at every load and never
+  flagged.
 
 ### `fact_incremental(source, key, watermark, columns, dimensions=[], dates={}, where=none, repair_unknown=true)`
 
@@ -330,16 +352,24 @@ A fact that is merged on its key. `key` and `watermark` are required;
 `watermark` names a column of the fact. After the first load only source rows
 with a higher watermark than the highest one stored are read. With
 `repair_unknown` the load also re-reads the source rows whose stored fact row
-holds `-2` in any dimension key and looks them up again. Rows deleted in the
-source stay in the fact until a full refresh.
+holds `-2` in any dimension key and looks them up again; such a row is re-read
+at every load while it keeps `-2`, so its `dbt_batch_id` moves with each run. A
+source row with a missing watermark is only read by the first load or a full
+refresh, and one that changes without a higher watermark is not seen. Rows
+deleted in the source stay in the fact until a full refresh.
 
 ## 9. Generic tests
 
 | Test | On | Passes when |
 | --- | --- | --- |
 | `special_members` | the key column of a dimension | exactly one row has `-1` and exactly one has `-2` |
-| `unknown_share` | a dimension key column of a fact | the rows with `-2` are at most `max_percent` of all rows (default 0), or at most `max_rows` when that is given |
+| `unknown_share` | a dimension key column of a fact | the rows with `-2` are at most `max_percent` of all rows (default 0), or at most `max_rows` when that is given (it then replaces `max_percent`) |
 | `history_consistent` | a history dimension (model level, argument `durable_key`) | per member the periods do not overlap and leave no gap, `valid_from` lies before `valid_to`, `is_current` agrees with `valid_to`, and exactly one version is current (`require_current=false` allows none) |
+
+The tests are written without CTEs: dbt wraps a test in a subquery, and T-SQL
+does not allow a CTE there. To prove that a test fails when it should, the
+integration tests call the test macro as SQL inside a model
+(`dbt_plainsight.test_<name>(model=..., ...)`) and count its rows.
 
 ## 10. Logging
 
@@ -368,6 +398,11 @@ unique id), `node_name`, `resource_type`, `materialization`, `package_name`,
 `failures`, `message` (cut off at 4000), `thread_name`.
 
 The full command line and `--vars` are not stored: they can carry secrets.
+`selection` holds only the selection flags that were given (`--select`,
+`--exclude`, `--selector`).
+
+A node's key is the standard key of its unique id cut to 500 characters, the
+size of `dbt_node_id`, in the dimension, in the fact and in the hooks alike.
 
 ### Switching it on
 
@@ -418,7 +453,14 @@ snapshots:
   get their real status and dbt's message, and nodes the hooks never saw
   (tests, skipped nodes) are inserted. Both modes therefore end with the same
   content.
-- **Run end**, both modes: the batch row gets its end, status and counts.
+- **Run end**, both modes: the tables are created when missing (so it also
+  works without `log_run_start`), `dim_dbt_node` is brought up to date with the
+  nodes in the results, and the batch row gets its end, status and counts. A
+  batch row that does not exist is inserted complete. One line reports the
+  number of nodes logged.
+- Mode `hooks` needs all four hooks: the node hooks write into the tables that
+  `log_run_start` creates.
+- An invalid `dbt_plainsight_log_mode` stops dbt with a compiler error.
 - Results without a node of their own (exposures, reported as `no-op` since
   dbt 1.10) are not logged.
 - Hooks are also rendered while dbt parses; every macro does nothing unless
@@ -427,10 +469,23 @@ snapshots:
 ### Safety
 
 - All values are written as escaped, typed literals; a message is cut off at
-  4000 characters.
+  4000 characters. The schema name may hold only letters, digits and
+  underscores; the database name no bracket, quote, semicolon or line break.
 - An SQL error in a model's post-hook marks that model as failed, and an error
   in a run-start hook skips the run. The statements are therefore kept as
-  simple as possible, and the tables are created before any thread starts.
+  simple as possible, and the tables are created before any thread starts. The
+  principal needs the right to create the schema and the tables, or they must
+  exist.
+- **SQL Server, hooks mode.** The pre-hook insert runs inside the model's
+  transaction, so each thread holds a lock on its own row until its model
+  commits. Without an index the post-hook update of another thread would scan
+  the table and wait on that lock, and two overlapping models would deadlock.
+  `fact_dbt_execution` therefore gets a clustered index on (`dbt_batch_id`,
+  `dbt_node_key`) on SQL Server, so that each update seeks its own row. CI runs
+  hooks mode there with four threads.
+- **Cost.** The statements are built with one template per column, computed
+  once, and plain text operations per value: about half a second per 2,000
+  nodes. A benchmark macro is in the test project (`logging__benchmark`).
 - **Known risk, hooks mode on Fabric and Databricks.** Fabric Warehouse detects
   write conflicts per table: two threads that update different rows of
   `fact_dbt_execution` at the same time can conflict (error 24556). The Fabric
@@ -478,3 +533,11 @@ snapshots:
   time.
 - An incremental object keeps rows that were deleted in its source.
 - The relative columns of the calendar depend on the day of the load.
+- A snapshot version starts when the snapshot saw the change, not when it
+  happened in the business; a fact dated before that moment finds the old
+  version.
+- A logging problem at run start (a missing right, an unreachable database)
+  skips the run, because dbt skips a run whose start hook fails.
+- dbt-sqlserver 1.9 cannot load a seed whose decimal column holds an empty
+  value; the test seeds type such columns as text. This concerns seeds in
+  general, not the package's macros.
