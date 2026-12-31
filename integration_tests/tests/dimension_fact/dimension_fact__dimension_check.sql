@@ -1,0 +1,1 @@
+{{ dimension_fact__diff('dimension_fact__dim_customer', 'dimension_fact__dim_customer_expected', ['customer_key','customer_id','full_name','country_name','segment','is_vip','visits','credit_limit','birth_date','created_at']) }}

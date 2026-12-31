@@ -1,0 +1,1 @@
+{{ dimension_fact__diff('dimension_fact__special_hand', 'dimension_fact__special_from_dimension', ['customer_key','customer_id','full_name','country_name','segment','is_vip','visits','credit_limit','birth_date','created_at']) }}
