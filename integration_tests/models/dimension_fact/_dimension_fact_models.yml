@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: dimension_fact__dim_customer
+    columns:
+      - name: customer_key
+        data_tests:
+          - dbt_plainsight.special_members
+  - name: dim_dimension_fact_product
+    columns:
+      - name: dimension_fact_product_key
+        data_tests:
+          - dbt_plainsight.special_members
+  - name: dimension_fact__dim_site
+    columns:
+      - name: site_key
+        data_tests:
+          - dbt_plainsight.special_members
+  - name: dimension_fact__dim_dup
+    columns:
+      - name: dup_key
+        data_tests:
+          # two members share key 1, but -1 and -2 are single
+          - dbt_plainsight.special_members
+  - name: dimension_fact__fact_sales
+    columns:
+      - name: customer_key
+        data_tests:
+          # 2 of 6 rows hold -2 (33.33 %)
+          - dbt_plainsight.unknown_share:
+              max_rows: 2
+          - dbt_plainsight.unknown_share:
+              max_percent: 34
+      - name: product_key
+        data_tests:
+          - dbt_plainsight.unknown_share:
+              max_rows: 3
+  - name: dimension_fact__us_clean
+    columns:
+      - name: k
+        data_tests:
+          - dbt_plainsight.unknown_share
+  - name: dimension_fact__us_empty
+    columns:
+      - name: k
+        data_tests:
+          - dbt_plainsight.unknown_share
+  - name: dimension_fact__sm_ok
+    columns:
+      - name: k
+        data_tests:
+          - dbt_plainsight.special_members

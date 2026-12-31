@@ -1,0 +1,110 @@
+version: 2
+
+# A decimal column that holds an empty value is typed as text here and converted in
+# the model that reads it. dbt-sqlserver 1.9 loads a seed as one multi-row VALUES
+# statement with parameters, and a missing value in a decimal column makes that
+# statement fail (error 8115). Decimal columns without empty values load fine.
+
+seeds:
+  - name: dimension_fact__src_customer
+    config:
+      column_types:
+        customer_pk: bigint
+        customer_id: varchar(50)
+        customer_name: varchar(200)
+        country_name: varchar(100)
+        segment: varchar(20)
+        is_vip: int
+        visits: int
+        credit_limit: varchar(30)  # text: see the note at the top
+        birth_date: varchar(10)
+        created_at: varchar(30)
+        status: varchar(10)
+  - name: dimension_fact__expected_customer
+    config:
+      column_types:
+        customer_key: bigint
+        customer_id: varchar(50)
+        full_name: varchar(200)
+        country_name: varchar(100)
+        segment: varchar(20)
+        is_vip: int
+        visits: int
+        credit_limit: varchar(30)  # text: see the note at the top
+        birth_date: varchar(10)
+        created_at: varchar(30)
+  - name: dimension_fact__src_product
+    config:
+      column_types:
+        product_pk: bigint
+        product_code: varchar(20)
+        product_name: varchar(100)
+  - name: dimension_fact__src_site
+    config:
+      column_types:
+        site_pk: bigint
+        region: varchar(10)
+        site_code: varchar(10)
+  - name: dimension_fact__src_sales
+    config:
+      column_types:
+        sale_id: bigint
+        customer_id: varchar(50)
+        ship_to_id: varchar(50)
+        product_code: varchar(20)
+        ledger: varchar(5)
+        region: varchar(10)
+        site_code: varchar(10)
+        segment: varchar(20)
+        order_date: varchar(10)
+        ship_date: varchar(10)
+        qty: int
+        price: decimal(19,4)
+  - name: dimension_fact__expected_fact_sales
+    config:
+      column_types:
+        sales_key: bigint
+        customer_key: bigint
+        ship_to_customer_key: bigint
+        product_key: bigint
+        alt_product_key: bigint
+        site_key: bigint
+        order_date_key: int
+        ship_date_key: int
+        qty: int
+        amount: decimal(19,4)
+        label: varchar(50)
+  - name: dimension_fact__expected_hand_fact
+    config:
+      column_types:
+        sale_id: bigint
+        k_none: bigint
+        k_na: bigint
+        k_unknown: bigint
+        k_both: bigint
+  - name: dimension_fact__expected_dup
+    config:
+      column_types:
+        dup_key: bigint
+        customer_id: varchar(50)
+  - name: dimension_fact__src_calendar
+    config:
+      column_types:
+        date_key: int
+        calendar_date: varchar(10)
+        iso_week_number: int
+        month_name: varchar(20)
+        dbt_batch_id: varchar(36)
+  - name: dimension_fact__expected_date_order
+    config:
+      column_types:
+        order_date_key: int
+        order_date: varchar(10)
+        order_iso_week_number: int
+        order_month_name: varchar(20)
+  - name: dimension_fact__expected_date_ship
+    config:
+      column_types:
+        ship_date: varchar(10)
+        ship_date_key: int
+        ship_month_name: varchar(20)

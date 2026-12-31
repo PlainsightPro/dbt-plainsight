@@ -1,0 +1,5 @@
+customer_pk,customer_id,customer_name,country_name,segment,is_vip,visits,credit_limit,birth_date,created_at,status
+1,C1,Alice,Belgium,Gold,1,3,1000.5,1980-05-17,2024-01-02 03:04:05,A
+2,C2,Bob,,,0,,,,,A
+3,C3,Carol With A Very Long Name,France,Silver,1,0,-12.25,1999-12-31,2024-06-30 23:59:59,A
+4,C4,Dave,Spain,Gold,0,1,5,2000-01-01,2024-01-01 00:00:00,X

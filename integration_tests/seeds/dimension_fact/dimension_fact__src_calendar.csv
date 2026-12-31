@@ -1,0 +1,6 @@
+date_key,calendar_date,iso_week_number,month_name,dbt_batch_id
+20240101,2024-01-01,1,January,OLD-BATCH
+20240102,2024-01-02,1,January,OLD-BATCH
+20240103,2024-01-03,1,January,OLD-BATCH
+20240104,2024-01-04,1,January,OLD-BATCH
+20240201,2024-02-01,5,February,OLD-BATCH

@@ -1,0 +1,23 @@
+version: 2
+
+macros:
+  - name: date_dimension
+    description: >
+      Generates a date dimension: the calendar under one role. date_key becomes <role>_date_key,
+      calendar_date becomes <role>_date, every other column <role>_<name>; dbt_batch_id is stamped by
+      the run. No special members. Sets no materialization.
+    arguments:
+      - name: role
+        type: string
+        description: The role in lower case, for example order or booking_period.
+      - name: source
+        type: any
+        description: The calendar, a relation (ref, source), or a subquery in parentheses with an alias.
+      - name: columns
+        type: optional[list[string]]
+        description: >
+          The calendar columns to take, in order. Without it the column list is read from the
+          database, so the calendar must exist when the model is compiled.
+      - name: where
+        type: optional[string]
+        description: A condition on the calendar that says which days are in.

@@ -1,0 +1,50 @@
+version: 2
+
+macros:
+  - name: fact
+    description: >
+      Generates a fact: one row per source row, with a key per dimension that is never missing (a
+      member's key, -1 for not applicable, -2 for unknown), date keys as yyyymmdd, the columns and
+      dbt_batch_id. Sets no materialization.
+    arguments:
+      - name: source
+        type: any
+        description: A relation (ref, source), or a subquery in parentheses with an alias.
+      - name: columns
+        type: dict[string, any]
+        description: The measures and attributes in output order, specified as for dimension().
+      - name: dimensions
+        type: optional[list[any]]
+        description: >
+          The lookups, one dict each: key (column name in the fact), dimension (model name or
+          relation), on ({'<source column or expression>': '<dimension column>'} or a list of equal
+          names), and optionally dimension_key, not_applicable_when, unknown_when, as_of,
+          valid_from, valid_to. A missing value in every `on` field gives -1 unless
+          not_applicable_when says otherwise; false switches that default off.
+      - name: dates
+        type: optional[dict[string, string]]
+        description: >
+          One entry per date key: {'<date key column>': '<source date column or expression>'}.
+      - name: key
+        type: optional[any]
+        description: >
+          The key of the fact row, as one entry {'<key column>': '<source column or expression>'};
+          cast to bigint.
+      - name: where
+        type: optional[string]
+        description: A condition on the source that says which rows are in.
+
+  - name: dimension_key
+    description: >
+      The expression for the key a fact row holds for one dimension, for hand-written facts: -1
+      when not applicable, -2 when unknown or when no member is found, otherwise the member's key.
+    arguments:
+      - name: member_key
+        type: string
+        description: The key column of the left-joined dimension, for example customer_members.customer_key.
+      - name: not_applicable_when
+        type: optional[string]
+        description: A condition that gives -1.
+      - name: unknown_when
+        type: optional[string]
+        description: A condition that gives -2 before a member is looked for.

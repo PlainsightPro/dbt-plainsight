@@ -1,0 +1,8 @@
+sale_id,customer_id,ship_to_id,product_code,ledger,region,site_code,segment,order_date,ship_date,qty,price
+1,C1,C2,P1,A,EU,S1,Gold,2024-01-15,2024-01-20,2,10.5
+2,,C9,,A,,,Gold,,2024-02-01,1,3
+3,N/A,UNK,N/A,A,EU,,Gold,2024-03-01,2024-03-02,4,2.5
+4,C4,,P1,X,US,S1,Silver,2024-04-01,,1,100
+5,C3,C1,P2,U,EU,S9,,2024-05-05,2024-05-06,3,1
+6,C1,C1,P1,A,EU,S1,Gold,2024-01-15,2024-01-15,0,1
+7,C2,,,X,US,,Gold,2024-06-06,2024-06-07,1,7.25

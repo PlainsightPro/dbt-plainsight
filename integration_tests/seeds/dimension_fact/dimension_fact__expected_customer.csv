@@ -1,0 +1,6 @@
+customer_key,customer_id,full_name,country_name,segment,is_vip,visits,credit_limit,birth_date,created_at
+1,C1,Alice,Belgium,Gold,1,3,1000.5,1980-05-17,2024-01-02 03:04:05
+2,C2,Bob,Other,,0,,,,
+3,C3,Carol With,France,Silver,1,0,-12.25,1999-12-31,2024-06-30 23:59:59
+-1,N/A,N/A,N/A,Not set,0,-1,-1,1900-01-01,1900-01-01 00:00:00
+-2,UNK,UNK,UNK,No segment,0,-2,-2,1900-01-01,1900-01-01 00:00:00

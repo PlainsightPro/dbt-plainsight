@@ -1,0 +1,1 @@
+{{ dimension_fact__diff('dimension_fact__fact_sales', 'dimension_fact__fact_sales_expected', ['sales_key','customer_key','ship_to_customer_key','product_key','alt_product_key','site_key','order_date_key','ship_date_key','qty','amount','label']) }}
