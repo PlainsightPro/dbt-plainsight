@@ -1,0 +1,9 @@
+version: 2
+
+exposures:
+  - name: logging__fx_exposure
+    type: dashboard
+    owner:
+      name: Integration tests
+    depends_on:
+      - ref('logging__fx_table')
