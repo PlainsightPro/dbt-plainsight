@@ -39,7 +39,7 @@ macros:
           'start' after the calendar year in which it starts. A fiscal year that starts in
           month 1 always gets the calendar year.
       - name: relative
-        type: boolean
+        type: bool
         description: >
           true adds relative_day, relative_week, relative_month, relative_quarter and
           relative_year (0 is the current one, -1 the previous, 1 the next) and the flags
