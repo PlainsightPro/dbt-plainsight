@@ -1,5 +1,10 @@
 version: 2
 
+# A decimal column that holds an empty value is typed as text here and converted in
+# the model that reads it. dbt-sqlserver 1.9 loads a seed as one multi-row VALUES
+# statement with parameters, and a missing value in a decimal column makes that
+# statement fail (error 8115). Decimal columns without empty values load fine.
+
 seeds:
   - name: dimension_fact__src_customer
     config:
@@ -11,7 +16,7 @@ seeds:
         segment: varchar(20)
         is_vip: int
         visits: int
-        credit_limit: decimal(19,4)
+        credit_limit: varchar(30)  # text: see the note at the top
         birth_date: varchar(10)
         created_at: varchar(30)
         status: varchar(10)
@@ -25,7 +30,7 @@ seeds:
         segment: varchar(20)
         is_vip: int
         visits: int
-        credit_limit: decimal(19,4)
+        credit_limit: varchar(30)  # text: see the note at the top
         birth_date: varchar(10)
         created_at: varchar(30)
   - name: dimension_fact__src_product
