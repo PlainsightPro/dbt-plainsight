@@ -1,0 +1,123 @@
+version: 2
+
+macros:
+  - name: type_sql
+    description: >
+      The native type of the active adapter for a portable kind (text(50), int, bigint,
+      decimal(19,4), float, date, datetime, boolean). Any other type is returned unchanged.
+    arguments:
+      - name: kind
+        type: string
+        description: A portable kind or a native type.
+
+  - name: cast_as
+    description: >
+      Converts an SQL expression to a kind. A text with a size is cut off at that size on every
+      adapter. A yes/no value must be given as 1 or 0.
+    arguments:
+      - name: expression
+        type: string
+        description: The SQL expression to convert.
+      - name: kind
+        type: string
+        description: A portable kind or a native type.
+
+  - name: parse_type
+    description: >
+      Reads a kind or native type into a dict with raw, base, p1, p2, portable and family
+      (text, number, boolean, date, datetime or unknown).
+    arguments:
+      - name: kind
+        type: string
+        description: A portable kind or a native type.
+
+  - name: special_value
+    description: >
+      The value a column of a kind holds in a special member of a dimension: 'N/A' or 'UNK' for a
+      text, -1 or -2 for a number, no for a yes/no, 1900-01-01 for a date or moment.
+    arguments:
+      - name: kind
+        type: string
+        description: A portable kind or a native type.
+      - name: member
+        type: string
+        description: not_applicable (key -1) or unknown (key -2).
+
+  - name: string_literal
+    description: A value as a quoted SQL text literal with its quotes escaped; none becomes null.
+    arguments:
+      - name: value
+        type: any
+        description: The value; it is rendered as text.
+
+  - name: timestamp_literal
+    description: >
+      A Python datetime as an SQL expression of kind datetime in UTC; none becomes a typed null.
+    arguments:
+      - name: value
+        type: any
+        description: A Python datetime or none.
+
+  - name: utc_now
+    description: The current moment as a Python datetime in UTC.
+
+  - name: is_distinct
+    description: >
+      A condition that is true when two expressions differ, treating two missing values as equal.
+    arguments:
+      - name: left
+        type: string
+        description: An SQL expression.
+      - name: right
+        type: string
+        description: An SQL expression.
+
+  - name: add_days
+    description: A date plus a whole number of days.
+    arguments:
+      - name: date_expression
+        type: string
+        description: An SQL expression that gives a date.
+      - name: days
+        type: string
+        description: An SQL expression that gives a whole number.
+
+  - name: day_of_year
+    description: The number of the day within its year, 1 to 366.
+    arguments:
+      - name: date_expression
+        type: string
+        description: An SQL expression that gives a date.
+
+  - name: last_day_of_month
+    description: The last day of the month a date lies in.
+    arguments:
+      - name: date_expression
+        type: string
+        description: An SQL expression that gives a date.
+
+  - name: seconds_between
+    description: The time between two moments in seconds, as decimal(18, 3).
+    arguments:
+      - name: start_expression
+        type: string
+        description: An SQL expression that gives the earlier moment.
+      - name: end_expression
+        type: string
+        description: An SQL expression that gives the later moment.
+
+  - name: timestamp_text
+    description: >
+      A moment as text in the fixed form yyyy-mm-dd hh:mi:ss.ffffff on every adapter, for use as
+      part of a key.
+    arguments:
+      - name: expression
+        type: string
+        description: An SQL expression that gives a moment.
+
+  - name: unsupported_adapter
+    description: Raises the error that the active adapter is not supported by a macro.
+    arguments:
+      - name: macro_name
+        type: string
+        description: The name of the macro that was called.

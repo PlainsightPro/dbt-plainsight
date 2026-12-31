@@ -1,0 +1,29 @@
+version: 2
+
+macros:
+  - name: surrogate_key_bigint
+    description: >
+      The standard key: a deterministic, case-insensitive bigint that is never negative, calculated
+      from one or more parts with SHA-256. The same text gives the same number on every adapter.
+      Changing its rules changes every key value.
+    arguments:
+      - name: field_list
+        type: list[string]
+        description: >
+          The parts, in order: column names or SQL expressions. A fixed text is written with its
+          quotes, for example "'erp'".
+
+  - name: batch_id
+    description: The invocation id of the current dbt run as an SQL expression of kind text(36).
+
+  - name: audit_column
+    description: >
+      The run column for a select list: the invocation id of the current dbt run, named dbt_batch_id.
+
+  - name: date_key
+    description: >
+      The key of a date: the day as a whole number yyyymmdd. A missing date gives a missing key.
+    arguments:
+      - name: date_expression
+        type: string
+        description: A column name or SQL expression that gives a date.
