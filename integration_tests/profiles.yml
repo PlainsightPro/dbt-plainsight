@@ -1,0 +1,21 @@
+integration_tests:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('DBT_PLAINSIGHT_DUCKDB_PATH', 'target/integration_tests.duckdb') }}"
+      schema: it
+      threads: 4
+
+    sqlserver:
+      type: sqlserver
+      driver: 'ODBC Driver 18 for SQL Server'
+      server: "{{ env_var('DBT_PLAINSIGHT_SQLSERVER_HOST', 'localhost') }}"
+      port: 1433
+      database: "{{ env_var('DBT_PLAINSIGHT_SQLSERVER_DATABASE', 'dbt_plainsight_test') }}"
+      schema: it
+      user: "{{ env_var('DBT_PLAINSIGHT_SQLSERVER_USER', 'sa') }}"
+      password: "{{ env_var('DBT_PLAINSIGHT_SQLSERVER_PASSWORD', '') }}"
+      encrypt: true
+      trust_cert: true
+      threads: 4
