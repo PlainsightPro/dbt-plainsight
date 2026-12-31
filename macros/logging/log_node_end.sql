@@ -5,6 +5,9 @@
         models:
           +post-hook: "{{ dbt_plainsight.log_node_end() }}"
 
+    Needs log_run_start in on-run-start: it creates the tables. Without it the
+    first hook fails on a missing table and the model fails.
+
     Returns one update of the row that log_node_start wrote for this node and
     this run (only while its status is still 'running'): ended_at now,
     execution_seconds, status 'success', is_success yes, and rows_affected when

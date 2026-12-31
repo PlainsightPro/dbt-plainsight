@@ -143,3 +143,41 @@
     ] -%}
     {{ return(logging__check(problems)) }}
 {% endmacro %}
+
+{#-
+    Benchmark of the hot paths of the package, with synthetic values (not
+    called by the ci script):
+        dbt run-operation logging__benchmark --args '{n: 2000}'
+    Logs the seconds to build n node rows (compared with an empty table), n
+    fact rows and n keys.
+-#}
+{% macro logging__benchmark(n=2000) %}
+    {%- set now = dbt_plainsight.utc_now() -%}
+    {%- set nodes = [] -%}
+    {%- set logged = [] -%}
+    {%- for i in range(n) -%}
+        {%- set node_id = 'model.p.node_' ~ i -%}
+        {%- do nodes.append({'unique_id': node_id, 'name': 'node_' ~ i, 'resource_type': 'model',
+            'config': {'materialized': 'table'}, 'package_name': 'p', 'database': 'db', 'schema': 'sch',
+            'alias': 'node_' ~ i, 'original_file_path': 'models/x/node_' ~ i ~ '.sql', 'tags': ['b', 'a']}) -%}
+        {%- do logged.append({'id': node_id, 'facts': {'status': 'success', 'is_success': true, 'is_error': false,
+            'is_warning': false, 'is_skipped': false, 'started_at': now, 'ended_at': now, 'execution_seconds': 1.5,
+            'rows_affected': 10, 'failures': none, 'message': 'OK 10', 'thread_name': 'Thread-1'}}) -%}
+    {%- endfor -%}
+
+    {%- set started = modules.datetime.datetime.now() -%}
+    {%- set node_work = dbt_plainsight._log_node_rows(nodes, {}, dbt_plainsight._log_context('dim_dbt_node'),
+        dbt_plainsight.timestamp_literal(now)) -%}
+    {%- set after_nodes = modules.datetime.datetime.now() -%}
+    {%- set fact_work = dbt_plainsight._log_fact_rows(logged, {}, dbt_plainsight._log_context('fact_dbt_execution'),
+        dbt_plainsight._log_batch_key()) -%}
+    {%- set after_facts = modules.datetime.datetime.now() -%}
+    {%- set ctx = dbt_plainsight._log_context('dim_dbt_node') -%}
+    {%- for i in range(n) -%}
+        {%- set key = ctx.key | replace('__ps_value__', "'model.p.node_" ~ i ~ "'") -%}
+    {%- endfor -%}
+    {%- set after_keys = modules.datetime.datetime.now() -%}
+    {{ log('benchmark n=' ~ n ~ ': nodes ' ~ (after_nodes - started).total_seconds() ~ ' s (' ~ (node_work.rows | length)
+        ~ ' rows), facts ' ~ (after_facts - after_nodes).total_seconds() ~ ' s (' ~ (fact_work.rows | length)
+        ~ ' rows), keys ' ~ (after_keys - after_facts).total_seconds() ~ ' s', info=True) }}
+{% endmacro %}

@@ -34,12 +34,28 @@
     {{ return(var('dbt_plainsight_environment', target.name)) }}
 {% endmacro %}
 
+{#- The schema is written into statements unescaped, so it may hold only letters, digits and underscores. -#}
 {% macro _log_schema() %}
-    {{ return(var('dbt_plainsight_log_schema', 'meta')) }}
+    {%- set value = var('dbt_plainsight_log_schema', 'meta') -%}
+    {%- if modules.re.match('^[A-Za-z0-9_]+$', value | string) is none -%}
+        {{ exceptions.raise_compiler_error(
+            "dbt_plainsight_log_schema may hold only letters, digits and underscores, got '" ~ value ~ "'."
+        ) }}
+    {%- endif -%}
+    {{ return(value | string) }}
 {% endmacro %}
 
+{#- The database is written into statements unescaped: no bracket, quote, semicolon, backtick or line break. -#}
 {% macro _log_database() %}
-    {{ return(var('dbt_plainsight_log_database', target.database)) }}
+    {%- set value = var('dbt_plainsight_log_database', target.database) | string -%}
+    {%- for forbidden in ['[', ']', '"', "'", ';', '`', '\n', '\r'] -%}
+        {%- if forbidden in value -%}
+            {{ exceptions.raise_compiler_error(
+                "dbt_plainsight_log_database may not contain [ ] \" ' ; ` or a line break."
+            ) }}
+        {%- endif -%}
+    {%- endfor -%}
+    {{ return(value) }}
 {% endmacro %}
 
 {#- The run id of an orchestrator; an empty value is missing (none). -#}

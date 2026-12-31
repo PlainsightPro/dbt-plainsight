@@ -142,7 +142,8 @@
     {%- set table = dbt_plainsight._log_table(table_name) -%}
     {{ return(
         "if object_id('" ~ table ~ "', 'U') is null begin create table " ~ table
-        ~ ' (' ~ dbt_plainsight._log_column_ddl(table_name) ~ ') end'
+        ~ ' (' ~ dbt_plainsight._log_column_ddl(table_name) ~ '); '
+        ~ dbt_plainsight._log_index_ddl(table_name) ~ ' end'
     ) }}
 {% endmacro %}
 
@@ -179,4 +180,32 @@
     {%- for table_name in dbt_plainsight._log_table_names() -%}
         {%- do run_query(dbt_plainsight._log_ddl(table_name)) -%}
     {%- endfor -%}
+{% endmacro %}
+
+{#-
+    An index for the table, written right after its create statement and so
+    inside the same `if object_id(...) is null begin ... end` block.
+
+    Why: in mode hooks the pre-hook insert of a model runs inside that model's
+    transaction on SQL Server, so each thread holds a lock on its own row until
+    its model commits. Without an index the post-hook update of another thread
+    scans the whole table and waits on that lock, and two overlapping models
+    deadlock each other (error 1205): a healthy model fails because of logging.
+    A clustered index on (dbt_batch_id, dbt_node_key) lets each update seek its
+    own row. Only SQL Server gets it: Fabric has no indexes, DuckDB and
+    Databricks do not need one.
+-#}
+{% macro _log_index_ddl(table_name) %}
+    {{ return(adapter.dispatch('_log_index_ddl', 'dbt_plainsight')(table_name)) }}
+{% endmacro %}
+
+{% macro default___log_index_ddl(table_name) %}
+    {{ return('') }}
+{% endmacro %}
+
+{% macro sqlserver___log_index_ddl(table_name) %}
+    {%- if table_name == 'fact_dbt_execution' -%}
+        {{ return('create clustered index ix_fact_dbt_execution on ' ~ dbt_plainsight._log_table(table_name) ~ ' (dbt_batch_id, dbt_node_key);') }}
+    {%- endif -%}
+    {{ return('') }}
 {% endmacro %}

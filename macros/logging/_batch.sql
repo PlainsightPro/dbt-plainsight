@@ -74,32 +74,32 @@
 {% endmacro %}
 
 {#-
-    The facts of one result: plain values, not yet SQL. Moments come from the
-    timing entry named execute, else compile.
+    The facts of one result: plain values, not yet SQL, named like the columns
+    of fact_dbt_execution. Moments come from the timing entry named execute,
+    else compile. Attributes are read inline; a missing one is none.
 -#}
 {% macro _result_facts(result) %}
     {%- set status = (result.status | string | lower) -%}
-    {%- set started = none -%}
-    {%- set ended = none -%}
-    {%- set picked = [] -%}
+    {%- set timing = result.timing if result.timing is defined and result.timing else [] -%}
+    {%- set picked = {} -%}
     {%- for wanted in ['execute', 'compile'] -%}
-        {%- for entry in (dbt_plainsight._node_value(result, 'timing') or []) -%}
-            {%- if picked | length == 0 and dbt_plainsight._node_value(entry, 'name') == wanted
-                   and dbt_plainsight._node_value(entry, 'started_at') is not none -%}
-                {%- do picked.append(entry) -%}
+        {%- for entry in timing -%}
+            {%- if 'entry' not in picked and entry.name == wanted and entry.started_at is defined and entry.started_at is not none -%}
+                {%- do picked.update({'entry': entry}) -%}
             {%- endif -%}
         {%- endfor -%}
     {%- endfor -%}
-    {%- if picked | length > 0 -%}
-        {%- set started = dbt_plainsight._node_value(picked[0], 'started_at') -%}
-        {%- set ended = dbt_plainsight._node_value(picked[0], 'completed_at') -%}
-    {%- endif -%}
+    {%- set entry = picked.get('entry') -%}
 
-    {%- set rows = dbt_plainsight._node_value(dbt_plainsight._node_value(result, 'adapter_response'), 'rows_affected') -%}
+    {%- set response = result.adapter_response if result.adapter_response is defined else none -%}
+    {%- set rows = response.rows_affected if response is not none and response.rows_affected is defined else none -%}
     {%- if rows is not number or rows < 0 -%}
         {%- set rows = none -%}
     {%- endif -%}
-    {%- set message = dbt_plainsight._node_value(result, 'message') -%}
+    {%- set message = result.message if result.message is defined else none -%}
+    {%- if message is not none -%}
+        {%- set message = (message | string)[:4000] -%}
+    {%- endif -%}
 
     {{ return({
         'status': status,
@@ -107,31 +107,13 @@
         'is_error': status in ['error', 'fail', 'runtime error'],
         'is_warning': status == 'warn',
         'is_skipped': status == 'skipped',
-        'started_at': started,
-        'ended_at': ended,
-        'execution_seconds': dbt_plainsight._node_value(result, 'execution_time'),
-        'rows_affected': rows | int if rows is not none else none,
-        'failures': dbt_plainsight._node_value(result, 'failures'),
-        'message': dbt_plainsight._cut(message, 'text(4000)'),
-        'thread_name': dbt_plainsight._node_value(result, 'thread_id')
-    }) }}
-{% endmacro %}
-
-{#- The SQL expressions of the facts of a result, by column name (without the keys). -#}
-{% macro _fact_values(facts) %}
-    {{ return({
-        'started_at': dbt_plainsight.timestamp_literal(facts.started_at),
-        'ended_at': dbt_plainsight.timestamp_literal(facts.ended_at),
-        'execution_seconds': dbt_plainsight._lit_seconds(facts.execution_seconds),
-        'status': dbt_plainsight._lit_text(facts.status, 'text(20)'),
-        'is_success': dbt_plainsight._lit_flag(facts.is_success),
-        'is_error': dbt_plainsight._lit_flag(facts.is_error),
-        'is_warning': dbt_plainsight._lit_flag(facts.is_warning),
-        'is_skipped': dbt_plainsight._lit_flag(facts.is_skipped),
-        'rows_affected': dbt_plainsight._lit_number(facts.rows_affected, 'bigint'),
-        'failures': dbt_plainsight._lit_number(facts.failures, 'int'),
-        'message': dbt_plainsight._lit_text(facts.message, 'text(4000)'),
-        'thread_name': dbt_plainsight._lit_text(facts.thread_name, 'text(100)')
+        'started_at': entry.started_at if entry is not none else none,
+        'ended_at': entry.completed_at if entry is not none and entry.completed_at is defined else none,
+        'execution_seconds': result.execution_time if result.execution_time is defined else none,
+        'rows_affected': (rows | int) if rows is not none else none,
+        'failures': result.failures if result.failures is defined else none,
+        'message': message,
+        'thread_name': result.thread_id if result.thread_id is defined else none
     }) }}
 {% endmacro %}
 
@@ -150,25 +132,59 @@
 -#}
 {% macro _logged_results(results) %}
     {%- set logged = [] -%}
-    {%- set seen = [] -%}
+    {%- set seen = {} -%}
+    {%- set types = {'model': 1, 'seed': 1, 'snapshot': 1, 'test': 1, 'unit_test': 1} -%}
     {%- for result in (results or []) -%}
-        {%- set node = dbt_plainsight._node_value(result, 'node') -%}
-        {%- set node_id = dbt_plainsight._node_value(node, 'unique_id') -%}
-        {%- if node is none or node_id is none or node_id in seen
-               or (result.status | string | lower) == 'no-op'
-               or dbt_plainsight._node_type(node) not in dbt_plainsight._log_resource_types() -%}
+        {%- set node = result.node if result.node is defined else none -%}
+        {%- set node_id = node.unique_id if node is not none and node.unique_id is defined else none -%}
+        {%- if node_id is none or node_id in seen or (result.status | string | lower) == 'no-op'
+               or (node.resource_type | string) not in types -%}
             {%- continue -%}
         {%- endif -%}
-        {%- do seen.append(node_id) -%}
+        {%- do seen.update({node_id: 1}) -%}
         {%- do logged.append({'node': node, 'id': node_id, 'facts': dbt_plainsight._result_facts(result)}) -%}
     {%- endfor -%}
     {{ return(logged) }}
 {% endmacro %}
 
 {#-
+    The statements that write the logged results. stored: unique id -> status
+    already stored for this run ({} in mode run_end). A result without a row
+    becomes an insert row, a row whose status differs becomes an update, the
+    others are left alone. Returns {'rows': [...], 'updates': [...]}. Pure
+    Jinja and no macro call per value: this is a hot path.
+-#}
+{% macro _log_fact_rows(logged, stored, ctx, batch_key) %}
+    {%- set table_name = 'fact_dbt_execution' -%}
+    {%- set names = ['started_at', 'ended_at', 'execution_seconds', 'status', 'is_success', 'is_error', 'is_warning',
+                     'is_skipped', 'rows_affected', 'failures', 'message', 'thread_name'] -%}
+    {%- set new_rows = [] -%}
+    {%- set updates = [] -%}
+    {%- for item in logged -%}
+        {%- if item.id not in stored -%}
+            {%- set raw = {'dbt_batch_id': invocation_id} -%}
+            {%- do raw.update(item.facts) -%}
+            {%- set literals = dbt_plainsight._log_row_literals(ctx, raw) -%}
+            {%- do literals.update({
+                'dbt_batch_key': batch_key,
+                'dbt_node_key': ctx.key | replace('__ps_value__', "'" ~ (item.id | replace('\\', ctx.backslash) | replace("'", ctx.quote)) ~ "'")
+            }) -%}
+            {%- do new_rows.append(literals) -%}
+        {%- elif stored[item.id] != item.facts.status -%}
+            {%- set literals = dbt_plainsight._log_row_literals(ctx, item.facts) -%}
+            {%- set assignments = [] -%}
+            {%- for name in names -%}
+                {%- do assignments.append([name, literals[name]]) -%}
+            {%- endfor -%}
+            {%- do updates.append(dbt_plainsight._log_update(table_name, assignments, dbt_plainsight._fact_condition(item.id))) -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {{ return({'rows': new_rows, 'updates': updates}) }}
+{% endmacro %}
+
+{#-
     Writes the results into fact_dbt_execution. In mode run_end every result is
-    inserted. In mode hooks a result without a row is inserted and a row whose
-    stored status differs from the final one is updated; the others stay.
+    inserted. In mode hooks the rows this run already has are read first.
 -#}
 {% macro _log_write_results(logged) %}
     {%- set table_name = 'fact_dbt_execution' -%}
@@ -183,30 +199,9 @@
             {%- do stored.update({row[0]: row[1] or ''}) -%}
         {%- endfor -%}
     {%- endif -%}
-
-    {%- set new_rows = [] -%}
-    {%- set updates = [] -%}
-    {%- for item in logged -%}
-        {%- set values = dbt_plainsight._fact_values(item.facts) -%}
-        {%- if item.id not in stored -%}
-            {%- set row = {} -%}
-            {%- do row.update(values) -%}
-            {%- do row.update({
-                'dbt_batch_key': dbt_plainsight._log_batch_key(),
-                'dbt_node_key': dbt_plainsight._log_key(item.id),
-                'dbt_batch_id': dbt_plainsight._lit_text(invocation_id, 'text(36)')
-            }) -%}
-            {%- do new_rows.append(row) -%}
-        {%- elif stored[item.id] != item.facts.status -%}
-            {%- set assignments = [] -%}
-            {%- for name, expression in values.items() -%}
-                {%- do assignments.append([name, expression]) -%}
-            {%- endfor -%}
-            {%- do updates.append(dbt_plainsight._log_update(table_name, assignments, dbt_plainsight._fact_condition(item.id))) -%}
-        {%- endif -%}
-    {%- endfor -%}
-    {%- do dbt_plainsight._log_run(dbt_plainsight._log_insert(table_name, new_rows)) -%}
-    {%- do dbt_plainsight._log_run(updates) -%}
+    {%- set work = dbt_plainsight._log_fact_rows(logged, stored, dbt_plainsight._log_context(table_name), dbt_plainsight._log_batch_key()) -%}
+    {%- do dbt_plainsight._log_run(dbt_plainsight._log_insert(table_name, work.rows)) -%}
+    {%- do dbt_plainsight._log_run(work.updates) -%}
 {% endmacro %}
 
 {#- Counts of the logged results, as the dict that _log_batch_row reads as `final`. -#}

@@ -48,6 +48,73 @@
     {{ return(value | string) }}
 {% endmacro %}
 
+{#-
+    What the hot loops need, computed once per table instead of once per value:
+    for every column its family, its size, a template that turns a literal into
+    a typed one (the placeholder __ps_value__ stands for the literal) and the
+    typed missing value; the way this adapter escapes a quote and a backslash
+    inside a text literal (found out by asking string_literal); and the
+    template of the standard key.
+-#}
+{% macro _log_context(table_name) %}
+    {%- set columns = {} -%}
+    {%- for column in dbt_plainsight._log_columns(table_name) -%}
+        {%- set t = dbt_plainsight.parse_type(column[1]) -%}
+        {%- do columns.update({column[0]: {
+            'family': t.family,
+            'size': (t.p1 | int) if t.family == 'text' and t.p1 and t.p1 != 'max' else none,
+            'decimals': (t.p2 | int) if t.base == 'decimal' and t.p2 else none,
+            'template': dbt_plainsight.cast_as('__ps_value__', column[1]),
+            'missing': dbt_plainsight.cast_as('null', column[1])
+        }}) -%}
+    {%- endfor -%}
+    {%- set quote_literal = dbt_plainsight.string_literal("'") -%}
+    {%- set backslash_literal = dbt_plainsight.string_literal('\\') -%}
+    {{ return({
+        'columns': columns,
+        'quote': quote_literal[1:-1],
+        'backslash': backslash_literal[1:-1],
+        'key': dbt_plainsight.surrogate_key_bigint(['__ps_value__'])
+    }) }}
+{% endmacro %}
+
+{#- A text as an SQL literal with the escaping of this adapter, using a context of _log_context. -#}
+{% macro _log_quoted(ctx, text) %}
+    {{ return("'" ~ ((text | string) | replace('\\', ctx.backslash) | replace("'", ctx.quote)) ~ "'") }}
+{% endmacro %}
+
+{#-
+    The typed literals of one row. raw is a dict of column name to a plain
+    value (text, number, bool, datetime or none); the result is a dict of
+    column name to an SQL expression of the type of the column. One call per
+    row, plain Jinja inside: this is the hot path of both modes.
+-#}
+{% macro _log_row_literals(ctx, raw) %}
+    {%- set out = {} -%}
+    {%- set columns = ctx.columns -%}
+    {%- for name, value in raw.items() -%}
+        {%- set c = columns[name] -%}
+        {%- if value is none -%}
+            {%- set literal = c.missing -%}
+        {%- elif c.family == 'text' -%}
+            {%- set s = value | string -%}
+            {%- if c.size is not none -%}{%- set s = s[:c.size] -%}{%- endif -%}
+            {%- set literal = c.template | replace('__ps_value__', "'" ~ (s | replace('\\', ctx.backslash) | replace("'", ctx.quote)) ~ "'") -%}
+        {%- elif c.family == 'datetime' -%}
+            {%- set moment = value.astimezone(modules.pytz.utc) if value.tzinfo is not none else value -%}
+            {%- set literal = c.template | replace('__ps_value__', "'" ~ moment.strftime('%Y-%m-%d %H:%M:%S.%f') ~ "'") -%}
+        {%- elif c.family == 'boolean' -%}
+            {%- set literal = c.template | replace('__ps_value__', "'1'" if value else "'0'") -%}
+        {%- elif c.decimals is not none -%}
+            {%- set literal = c.template | replace('__ps_value__', ('%.' ~ c.decimals ~ 'f') | format(value | float)) -%}
+        {%- else -%}
+            {%- set literal = c.template | replace('__ps_value__', (value | int) | string) -%}
+        {%- endif -%}
+        {%- do out.update({name: literal}) -%}
+    {%- endfor -%}
+    {{ return(out) }}
+{% endmacro %}
+
 {#- The key of a text id, as an SQL expression. -#}
 {% macro _log_key(text) %}
     {{ return(dbt_plainsight.surrogate_key_bigint([dbt_plainsight.string_literal(text)])) }}
