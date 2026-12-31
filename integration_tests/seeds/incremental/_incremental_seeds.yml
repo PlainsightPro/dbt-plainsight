@@ -1,0 +1,133 @@
+version: 2
+
+seeds:
+  - name: incremental__src_member
+    description: Versions of the members; a row exists in the loads from_load to to_load.
+    config:
+      column_types:
+        member_id: int
+        member_name: varchar(50)
+        status: varchar(20)
+        updated_at: varchar(30)
+        from_load: int
+        to_load: int
+  - name: incremental__src_customer
+    description: Versions of the customers; a row exists in the loads from_load to to_load.
+    config:
+      column_types:
+        customer_no: int
+        customer_code: varchar(20)
+        customer_name: varchar(50)
+        from_load: int
+        to_load: int
+  - name: incremental__src_sale
+    description: Versions of the sales; a row exists in the loads from_load to to_load.
+    config:
+      column_types:
+        sale_id: int
+        customer_code: varchar(20)
+        bill_code: varchar(20)
+        bill_kind: varchar(20)
+        amount: varchar(30)
+        sale_date: varchar(20)
+        changed_at: varchar(30)
+        from_load: int
+        to_load: int
+  - name: incremental__exp_dim_plain
+    description: Expected rows per load.
+    config:
+      column_types:
+        load: int
+        member_key: bigint
+        member_name: varchar(50)
+        status: varchar(20)
+        updated_day: varchar(20)
+        written_by: int
+  - name: incremental__exp_dim_wm
+    description: Expected rows per load.
+    config:
+      column_types:
+        load: int
+        member_key: bigint
+        member_name: varchar(50)
+        status: varchar(20)
+        updated_day: varchar(20)
+        written_by: int
+  - name: incremental__exp_dim_flag
+    description: Expected rows per load.
+    config:
+      column_types:
+        load: int
+        member_key: bigint
+        member_name: varchar(50)
+        status: varchar(20)
+        updated_day: varchar(20)
+        written_by: int
+        is_deleted: int
+        has_deleted_at: int
+        deleted_in: int
+  - name: incremental__exp_dim_flag_wm
+    description: Expected rows per load.
+    config:
+      column_types:
+        load: int
+        member_key: bigint
+        member_name: varchar(50)
+        status: varchar(20)
+        updated_day: varchar(20)
+        written_by: int
+        is_deleted: int
+        has_deleted_at: int
+        deleted_in: int
+  - name: incremental__exp_dim_keylist
+    description: Expected rows per load.
+    config:
+      column_types:
+        load: int
+        member_key: bigint
+        member_name: varchar(50)
+        status: varchar(20)
+        updated_day: varchar(20)
+        written_by: int
+        is_deleted: int
+        has_deleted_at: int
+        deleted_in: int
+  - name: incremental__exp_dim_where
+    description: Expected rows per load.
+    config:
+      column_types:
+        load: int
+        member_key: bigint
+        member_name: varchar(50)
+        status: varchar(20)
+        updated_day: varchar(20)
+        written_by: int
+        is_deleted: int
+        has_deleted_at: int
+        deleted_in: int
+  - name: incremental__exp_fact
+    description: Expected rows per load.
+    config:
+      column_types:
+        load: int
+        sale_key: bigint
+        incremental_customer_key: bigint
+        bill_to_key: bigint
+        sale_date_key: int
+        amount: varchar(30)
+        double_amount: varchar(30)
+        changed_day: varchar(20)
+        written_by: int
+  - name: incremental__exp_fact_norepair
+    description: Expected rows per load.
+    config:
+      column_types:
+        load: int
+        sale_key: bigint
+        incremental_customer_key: bigint
+        bill_to_key: bigint
+        sale_date_key: int
+        amount: varchar(30)
+        double_amount: varchar(30)
+        changed_day: varchar(20)
+        written_by: int

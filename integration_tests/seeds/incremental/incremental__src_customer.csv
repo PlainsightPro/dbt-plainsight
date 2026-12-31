@@ -1,0 +1,4 @@
+customer_no,customer_code,customer_name,from_load,to_load
+1,C1,customer one,1,3
+2,C2,customer two,1,3
+3,C3,customer three,2,3

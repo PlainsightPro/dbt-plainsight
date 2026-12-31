@@ -1,0 +1,16 @@
+member_id,member_name,status,updated_at,from_load,to_load
+1,alpha,active,2025-01-01 00:00:00,1,3
+2,bravo,active,2025-01-01 00:00:00,1,1
+2,bravo2,active,2025-02-01 00:00:00,2,3
+3,charlie,active,2025-01-01 00:00:00,1,1
+4,delta,active,2025-01-01 00:00:00,1,1
+4,delta2,active,2025-01-01 00:00:00,3,3
+5,echo,active,2025-02-01 00:00:00,2,3
+6,foxtrot,active,2025-01-01 00:00:00,1,1
+6,foxtrot2,active,2025-01-01 00:00:00,2,3
+7,golf,active,,1,1
+7,golf2,active,,2,3
+8,hotel,active,2025-01-01 00:00:00,1,2
+8,hotel2,active,2025-03-01 00:00:00,3,3
+9,india,active,2025-01-01 00:00:00,1,1
+9,india,closed,2025-01-01 00:00:00,2,3

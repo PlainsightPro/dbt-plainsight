@@ -1,0 +1,76 @@
+version: 2
+
+macros:
+  - name: dimension_incremental
+    description: >
+      Generates a type 1 dimension that is merged on its key instead of rebuilt, so that a member
+      that disappears from the source stays in the dimension. Optionally flags such members and
+      optionally reads only changed source rows. Sets materialized='incremental' and unique_key.
+    arguments:
+      - name: source
+        type: any
+        description: A relation (ref, source), or a subquery in parentheses with an alias.
+      - name: key
+        type: any
+        description: >
+          One entry {'<key column>': '<source column or expression>'}, or a name when both are equal.
+          The value is cast to bigint.
+      - name: columns
+        type: dict[string, any]
+        description: The columns in output order, specified as for dimension().
+      - name: where
+        type: optional[string]
+        description: A condition on the source that says which members are in.
+      - name: watermark
+        type: optional[string]
+        description: >
+          A column of the dimension. After the first load only source rows with a higher value than
+          the highest one stored are read.
+      - name: flag_deleted
+        type: bool
+        description: >
+          Adds is_deleted and deleted_at, set when a member's key is no longer in the key list and
+          reset when it returns.
+      - name: key_list
+        type: optional[any]
+        description: >
+          A relation that holds every current key, for a source that only holds changed rows.
+          Default is the source itself.
+      - name: key_list_key
+        type: optional[string]
+        description: The key column or expression of key_list. Default is the source expression of key.
+
+  - name: fact_incremental
+    description: >
+      Generates a fact that is merged on its key: after the first load only source rows with a
+      higher watermark than the highest one stored are read, plus the rows whose stored fact row
+      holds -2 in a dimension key, which are looked up again. Sets materialized='incremental' and
+      unique_key. The other arguments are those of fact().
+    arguments:
+      - name: source
+        type: any
+        description: A relation (ref, source), or a subquery in parentheses with an alias.
+      - name: key
+        type: any
+        description: >
+          Required. One entry {'<key column>': '<source column or expression>'}; the fact is merged
+          on it.
+      - name: watermark
+        type: string
+        description: Required. A column of the fact, by its name in columns.
+      - name: columns
+        type: dict[string, any]
+        description: The measures and attributes in output order, specified as for dimension().
+      - name: dimensions
+        type: optional[list[any]]
+        description: The lookups, as for fact().
+      - name: dates
+        type: optional[dict[string, string]]
+        description: The date keys, as for fact().
+      - name: where
+        type: optional[string]
+        description: A condition on the source that says which rows are in.
+      - name: repair_unknown
+        type: bool
+        description: >
+          Re-read the source rows whose stored fact row holds -2 in any dimension key. Default true.
