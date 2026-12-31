@@ -1,0 +1,26 @@
+# dbt
+target/
+dbt_packages/
+logs/
+package-lock.yml
+.user.yml
+
+# local databases used by the integration tests
+*.duckdb
+*.duckdb.wal
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# local settings and secrets
+.env
+.env.*
+profiles.local.yml
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
