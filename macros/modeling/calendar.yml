@@ -1,0 +1,57 @@
+version: 2
+
+macros:
+  - name: calendar
+    description: >
+      A calendar with one row per day from start_date to end_date, both included. The macro returns
+      one select statement, so a model body is just the call; it sets no materialization. Names of
+      months and weekdays come from lists inside the package, so every adapter returns identical
+      rows. Base columns are date_key, calendar_date, calendar_year, semester_number,
+      quarter_number, quarter_name, year_quarter, month_number, month_name, month_name_short,
+      year_month, year_month_number, day_of_month, day_of_year, weekday_number (Monday = 1),
+      weekday_name, weekday_name_short, iso_week_number, iso_year, iso_year_week, first_day_of_week,
+      first_day_of_month, last_day_of_month and is_weekend. The unsuffixed names are English.
+      The last column is always dbt_batch_id.
+    arguments:
+      - name: start_date
+        type: string
+        description: The first day, as text 'YYYY-MM-DD'.
+      - name: end_date
+        type: string
+        description: >
+          The last day, as text 'YYYY-MM-DD'. It must not lie before start_date, and the range
+          holds at most 99,999 days.
+      - name: languages
+        type: list[string]
+        description: >
+          none, or a list out of en, nl, fr and de. Each language adds month_name_<lang>,
+          month_name_short_<lang>, weekday_name_<lang> and weekday_name_short_<lang>, in the order
+          given.
+      - name: fiscal_year_start_month
+        type: integer
+        description: >
+          none, or the first month of the fiscal year, 1 to 12. Adds fiscal_year,
+          fiscal_quarter_number and fiscal_month_number.
+      - name: fiscal_year_label
+        type: string
+        description: >
+          'end' (the default) names a fiscal year after the calendar year in which it ends,
+          'start' after the calendar year in which it starts. A fiscal year that starts in
+          month 1 always gets the calendar year.
+      - name: relative
+        type: bool
+        description: >
+          true adds relative_day, relative_week, relative_month, relative_quarter and
+          relative_year (0 is the current one, -1 the previous, 1 the next) and the flags
+          is_current_day, is_current_week, is_current_month, is_current_quarter and
+          is_current_year. These columns are only right when the calendar is rebuilt daily.
+      - name: timezone
+        type: string
+        description: >
+          The time zone, as a pytz name such as Europe/Brussels, in which today is read from the
+          start of the dbt run. Default UTC.
+      - name: today
+        type: string
+        description: >
+          none, or a fixed today as text 'YYYY-MM-DD', for tests and reproducible reloads. It may
+          lie outside the range. Overrides timezone.

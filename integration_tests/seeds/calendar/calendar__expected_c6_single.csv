@@ -1,0 +1,2 @@
+date_key,calendar_date,calendar_year,semester_number,quarter_number,quarter_name,year_quarter,month_number,month_name,month_name_short,year_month,year_month_number,day_of_month,day_of_year,weekday_number,weekday_name,weekday_name_short,iso_week_number,iso_year,iso_year_week,first_day_of_week,first_day_of_month,last_day_of_month,is_weekend
+20201231,2020-12-31,2020,2,4,Q4,2020-Q4,12,December,Dec,2020-12,202012,31,366,4,Thursday,Thu,53,2020,2020-W53,2020-12-28,2020-12-01,2020-12-31,0

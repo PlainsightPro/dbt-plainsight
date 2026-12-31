@@ -1,0 +1,216 @@
+version: 2
+
+seeds:
+  - name: calendar__expected_c1_base
+    description: Expected calendar rows, written by scripts/expected_calendar.py.
+    config:
+      column_types:
+        date_key: int
+        calendar_date: varchar(10)
+        calendar_year: int
+        semester_number: int
+        quarter_number: int
+        quarter_name: varchar(2)
+        year_quarter: varchar(7)
+        month_number: int
+        month_name: varchar(20)
+        month_name_short: varchar(10)
+        year_month: varchar(7)
+        year_month_number: int
+        day_of_month: int
+        day_of_year: int
+        weekday_number: int
+        weekday_name: varchar(20)
+        weekday_name_short: varchar(10)
+        iso_week_number: int
+        iso_year: int
+        iso_year_week: varchar(8)
+        first_day_of_week: varchar(10)
+        first_day_of_month: varchar(10)
+        last_day_of_month: varchar(10)
+        is_weekend: int
+  - name: calendar__expected_c2_full
+    description: Expected calendar rows, written by scripts/expected_calendar.py.
+    config:
+      column_types:
+        date_key: int
+        calendar_date: varchar(10)
+        calendar_year: int
+        semester_number: int
+        quarter_number: int
+        quarter_name: varchar(2)
+        year_quarter: varchar(7)
+        month_number: int
+        month_name: varchar(20)
+        month_name_short: varchar(10)
+        year_month: varchar(7)
+        year_month_number: int
+        day_of_month: int
+        day_of_year: int
+        weekday_number: int
+        weekday_name: varchar(20)
+        weekday_name_short: varchar(10)
+        iso_week_number: int
+        iso_year: int
+        iso_year_week: varchar(8)
+        first_day_of_week: varchar(10)
+        first_day_of_month: varchar(10)
+        last_day_of_month: varchar(10)
+        is_weekend: int
+        month_name_en: varchar(20)
+        month_name_short_en: varchar(10)
+        weekday_name_en: varchar(20)
+        weekday_name_short_en: varchar(10)
+        month_name_nl: varchar(20)
+        month_name_short_nl: varchar(10)
+        weekday_name_nl: varchar(20)
+        weekday_name_short_nl: varchar(10)
+        month_name_fr: varchar(20)
+        month_name_short_fr: varchar(10)
+        weekday_name_fr: varchar(20)
+        weekday_name_short_fr: varchar(10)
+        month_name_de: varchar(20)
+        month_name_short_de: varchar(10)
+        weekday_name_de: varchar(20)
+        weekday_name_short_de: varchar(10)
+        fiscal_year: int
+        fiscal_quarter_number: int
+        fiscal_month_number: int
+        relative_day: int
+        relative_week: int
+        relative_month: int
+        relative_quarter: int
+        relative_year: int
+        is_current_day: int
+        is_current_week: int
+        is_current_month: int
+        is_current_quarter: int
+        is_current_year: int
+  - name: calendar__expected_c3_fiscal_start
+    description: Expected calendar rows, written by scripts/expected_calendar.py.
+    config:
+      column_types:
+        date_key: int
+        calendar_date: varchar(10)
+        calendar_year: int
+        semester_number: int
+        quarter_number: int
+        quarter_name: varchar(2)
+        year_quarter: varchar(7)
+        month_number: int
+        month_name: varchar(20)
+        month_name_short: varchar(10)
+        year_month: varchar(7)
+        year_month_number: int
+        day_of_month: int
+        day_of_year: int
+        weekday_number: int
+        weekday_name: varchar(20)
+        weekday_name_short: varchar(10)
+        iso_week_number: int
+        iso_year: int
+        iso_year_week: varchar(8)
+        first_day_of_week: varchar(10)
+        first_day_of_month: varchar(10)
+        last_day_of_month: varchar(10)
+        is_weekend: int
+        fiscal_year: int
+        fiscal_quarter_number: int
+        fiscal_month_number: int
+  - name: calendar__expected_c4_fiscal_one
+    description: Expected calendar rows, written by scripts/expected_calendar.py.
+    config:
+      column_types:
+        date_key: int
+        calendar_date: varchar(10)
+        calendar_year: int
+        semester_number: int
+        quarter_number: int
+        quarter_name: varchar(2)
+        year_quarter: varchar(7)
+        month_number: int
+        month_name: varchar(20)
+        month_name_short: varchar(10)
+        year_month: varchar(7)
+        year_month_number: int
+        day_of_month: int
+        day_of_year: int
+        weekday_number: int
+        weekday_name: varchar(20)
+        weekday_name_short: varchar(10)
+        iso_week_number: int
+        iso_year: int
+        iso_year_week: varchar(8)
+        first_day_of_week: varchar(10)
+        first_day_of_month: varchar(10)
+        last_day_of_month: varchar(10)
+        is_weekend: int
+        fiscal_year: int
+        fiscal_quarter_number: int
+        fiscal_month_number: int
+  - name: calendar__expected_c5_outside
+    description: Expected calendar rows, written by scripts/expected_calendar.py.
+    config:
+      column_types:
+        date_key: int
+        calendar_date: varchar(10)
+        calendar_year: int
+        semester_number: int
+        quarter_number: int
+        quarter_name: varchar(2)
+        year_quarter: varchar(7)
+        month_number: int
+        month_name: varchar(20)
+        month_name_short: varchar(10)
+        year_month: varchar(7)
+        year_month_number: int
+        day_of_month: int
+        day_of_year: int
+        weekday_number: int
+        weekday_name: varchar(20)
+        weekday_name_short: varchar(10)
+        iso_week_number: int
+        iso_year: int
+        iso_year_week: varchar(8)
+        first_day_of_week: varchar(10)
+        first_day_of_month: varchar(10)
+        last_day_of_month: varchar(10)
+        is_weekend: int
+        relative_day: int
+        relative_week: int
+        relative_month: int
+        relative_quarter: int
+        relative_year: int
+        is_current_day: int
+        is_current_week: int
+        is_current_month: int
+        is_current_quarter: int
+        is_current_year: int
+  - name: calendar__expected_c6_single
+    description: Expected calendar rows, written by scripts/expected_calendar.py.
+    config:
+      column_types:
+        date_key: int
+        calendar_date: varchar(10)
+        calendar_year: int
+        semester_number: int
+        quarter_number: int
+        quarter_name: varchar(2)
+        year_quarter: varchar(7)
+        month_number: int
+        month_name: varchar(20)
+        month_name_short: varchar(10)
+        year_month: varchar(7)
+        year_month_number: int
+        day_of_month: int
+        day_of_year: int
+        weekday_number: int
+        weekday_name: varchar(20)
+        weekday_name_short: varchar(10)
+        iso_week_number: int
+        iso_year: int
+        iso_year_week: varchar(8)
+        first_day_of_week: varchar(10)
+        first_day_of_month: varchar(10)
+        last_day_of_month: varchar(10)
+        is_weekend: int
