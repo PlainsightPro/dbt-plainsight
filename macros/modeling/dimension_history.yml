@@ -49,6 +49,9 @@ macros:
       valid_from lies before valid_to, is_current agrees with valid_to and exactly one version is
       current.
     arguments:
+      - name: model
+        type: relation
+        description: The history dimension; dbt fills this in.
       - name: durable_key
         type: string
         description: The column that identifies the member.
@@ -62,5 +65,5 @@ macros:
         type: string
         description: Name of the column that marks the current version. Default is_current.
       - name: require_current
-        type: boolean
+        type: bool
         description: Every member must have a current version. Default true.
