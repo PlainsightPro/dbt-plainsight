@@ -1,0 +1,9 @@
+version: 2
+
+seeds:
+  - name: logging__fx_seed
+    description: A small seed for the logging fixture.
+    config:
+      column_types:
+        id: int
+        label: varchar(20)

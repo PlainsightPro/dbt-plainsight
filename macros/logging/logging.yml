@@ -1,0 +1,36 @@
+version: 2
+
+macros:
+  - name: log_run_start
+    description: >
+      Put in on-run-start. When logging is on for the run, creates the schema and the three log
+      tables when they are missing, inserts the row of the run into dim_dbt_batch with status
+      running and adds the nodes of the selection to dim_dbt_node (new ones inserted, changed ones
+      updated). In an environment that is not listed in dbt_plainsight_log_environments it prints
+      one line and writes nothing. It does nothing for compile, docs generate and while dbt parses.
+      It runs its statements itself and returns an empty text.
+
+  - name: log_run_end
+    description: >
+      Put in on-run-end and pass results. When logging is on for the run, makes sure the tables
+      exist, brings dim_dbt_node up to date, writes one row per node result into fact_dbt_execution
+      and finishes the row of the run in dim_dbt_batch (end, seconds, status, counts). In mode
+      hooks it completes the rows the hooks wrote. Results without a node of their own, such as
+      exposures, are not logged. It prints the number of nodes logged and returns an empty text.
+    arguments:
+      - name: results
+        type: list[any]
+        description: The results of the run, as dbt gives them to on-run-end hooks.
+
+  - name: log_node_start
+    description: >
+      Put in the pre-hook of models, seeds and snapshots. Only in mode hooks: returns the insert of
+      a fact_dbt_execution row for the node with status running. Returns an empty text when logging
+      is off, in mode run_end and while dbt parses.
+
+  - name: log_node_end
+    description: >
+      Put in the post-hook of models, seeds and snapshots. Only in mode hooks: returns the update
+      that finishes the row of log_node_start (end, seconds, status success, rows affected). On
+      Fabric the update retries and never raises. Returns an empty text when logging is off, in
+      mode run_end and while dbt parses.

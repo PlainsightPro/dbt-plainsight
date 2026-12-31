@@ -14,5 +14,23 @@ target-path: 'target'
 clean-targets: ['target', 'dbt_packages']
 
 models:
+  +pre-hook: "{{ dbt_plainsight.log_node_start() }}"
+  +post-hook: "{{ dbt_plainsight.log_node_end() }}"
   dbt_plainsight_integration_tests:
     +materialized: table
+
+# Logging framework (docs/design.md, section 10). The hooks are wired for the
+# whole project; they stay silent unless logging is switched on for the run,
+# which only the logging area does (with --vars).
+on-run-start:
+  - "{{ dbt_plainsight.log_run_start() }}"
+on-run-end:
+  - "{{ dbt_plainsight.log_run_end(results) }}"
+
+seeds:
+  +pre-hook: "{{ dbt_plainsight.log_node_start() }}"
+  +post-hook: "{{ dbt_plainsight.log_node_end() }}"
+
+snapshots:
+  +pre-hook: "{{ dbt_plainsight.log_node_start() }}"
+  +post-hook: "{{ dbt_plainsight.log_node_end() }}"
