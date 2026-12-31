@@ -5,12 +5,25 @@ macros:
     description: >
       Generic test for the key column of a dimension: passes when exactly one row has key -1 and
       exactly one has key -2.
+    arguments:
+      - name: model
+        type: relation
+        description: The dimension; dbt fills this in.
+      - name: column_name
+        type: string
+        description: The key column the test is attached to; dbt fills this in.
 
   - name: test_unknown_share
     description: >
       Generic test for a dimension key column of a fact: fails when the rows that hold -2 are more
       than max_percent of all rows (default 0), or more than max_rows when that is given.
     arguments:
+      - name: model
+        type: relation
+        description: The fact; dbt fills this in.
+      - name: column_name
+        type: string
+        description: The dimension key column the test is attached to; dbt fills this in.
       - name: max_percent
         type: float
         description: The share of rows that may hold -2, in percent.
