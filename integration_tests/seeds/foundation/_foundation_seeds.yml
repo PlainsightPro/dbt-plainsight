@@ -1,0 +1,9 @@
+version: 2
+
+seeds:
+  - name: foundation__expected_keys
+    description: Expected surrogate_key_bigint values, written by scripts/expected_keys.py.
+    config:
+      column_types:
+        case_name: varchar(100)
+        expected: bigint
