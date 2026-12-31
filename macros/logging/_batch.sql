@@ -117,11 +117,20 @@
     }) }}
 {% endmacro %}
 
+{#-
+    The key of a node, as an SQL expression. Everywhere the same rule: the
+    standard key of the node's unique id cut to the size of dbt_node_id, so
+    that the dimension, the fact and the hooks always agree.
+-#}
+{% macro _log_node_key(node_id) %}
+    {{ return(dbt_plainsight._log_key((node_id | string)[:500])) }}
+{% endmacro %}
+
 {#- The condition that picks the fact row of a node in the current run. -#}
 {% macro _fact_condition(node_id) %}
     {{ return(
         'dbt_batch_id = ' ~ dbt_plainsight._lit_text(invocation_id, 'text(36)')
-        ~ ' and dbt_node_key = ' ~ dbt_plainsight._log_key(node_id)
+        ~ ' and dbt_node_key = ' ~ dbt_plainsight._log_node_key(node_id)
     ) }}
 {% endmacro %}
 
@@ -167,7 +176,7 @@
             {%- set literals = dbt_plainsight._log_row_literals(ctx, raw) -%}
             {%- do literals.update({
                 'dbt_batch_key': batch_key,
-                'dbt_node_key': ctx.key | replace('__ps_value__', "'" ~ (item.id | replace('\\', ctx.backslash) | replace("'", ctx.quote)) ~ "'")
+                'dbt_node_key': ctx.key | replace('__ps_value__', "'" ~ ((item.id | string)[:500] | replace('\\', ctx.backslash) | replace("'", ctx.quote)) ~ "'")
             }) -%}
             {%- do new_rows.append(literals) -%}
         {%- elif stored[item.id] != item.facts.status -%}

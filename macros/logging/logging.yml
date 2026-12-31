@@ -19,7 +19,7 @@ macros:
       exposures, are not logged. It prints the number of nodes logged and returns an empty text.
     arguments:
       - name: results
-        type: list
+        type: list[any]
         description: The results of the run, as dbt gives them to on-run-end hooks.
 
   - name: log_node_start

@@ -28,7 +28,7 @@
     {%- set row = dbt_plainsight._log_row_literals(ctx, facts) -%}
     {%- do row.update({
         'dbt_batch_key': dbt_plainsight._log_batch_key(),
-        'dbt_node_key': dbt_plainsight._log_key(model.unique_id)
+        'dbt_node_key': dbt_plainsight._log_node_key(model.unique_id)
     }) -%}
     {{ return(dbt_plainsight._log_insert(table_name, [row])[0]) }}
 {% endmacro %}
