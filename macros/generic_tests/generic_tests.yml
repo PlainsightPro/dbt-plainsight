@@ -1,0 +1,19 @@
+version: 2
+
+macros:
+  - name: test_special_members
+    description: >
+      Generic test for the key column of a dimension: passes when exactly one row has key -1 and
+      exactly one has key -2.
+
+  - name: test_unknown_share
+    description: >
+      Generic test for a dimension key column of a fact: fails when the rows that hold -2 are more
+      than max_percent of all rows (default 0), or more than max_rows when that is given.
+    arguments:
+      - name: max_percent
+        type: float
+        description: The share of rows that may hold -2, in percent.
+      - name: max_rows
+        type: optional[integer]
+        description: The number of rows that may hold -2; used instead of max_percent when given.
