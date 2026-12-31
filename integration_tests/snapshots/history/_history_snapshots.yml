@@ -1,0 +1,7 @@
+snapshots:
+  - name: history__snapshot_member
+    relation: ref('history__snapshot_input')
+    config:
+      unique_key: id
+      strategy: check
+      check_cols: all
