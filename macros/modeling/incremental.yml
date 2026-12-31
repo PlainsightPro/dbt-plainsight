@@ -27,7 +27,7 @@ macros:
           A column of the dimension. After the first load only source rows with a higher value than
           the highest one stored are read.
       - name: flag_deleted
-        type: boolean
+        type: bool
         description: >
           Adds is_deleted and deleted_at, set when a member's key is no longer in the key list and
           reset when it returns.
@@ -71,6 +71,6 @@ macros:
         type: optional[string]
         description: A condition on the source that says which rows are in.
       - name: repair_unknown
-        type: boolean
+        type: bool
         description: >
           Re-read the source rows whose stored fact row holds -2 in any dimension key. Default true.
