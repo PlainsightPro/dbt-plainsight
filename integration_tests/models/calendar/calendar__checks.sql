@@ -1,6 +1,7 @@
 {#- Cases 7 and 8 and the run column: properties of the output that need no seed. -#}
 {%- set c1 = ref('calendar__c1_base') -%}
 {%- set c7 = ref('calendar__c7_long') -%}
+{%- set role = ref('calendar__role_order') -%}
 {%- set text10 = 'text(10)' -%}
 {%- set brussels_today = run_started_at.astimezone(modules.pytz.timezone('Europe/Brussels')).strftime('%Y-%m-%d') -%}
 {%- set as_int = dbt_plainsight.cast_as -%}
@@ -20,6 +21,12 @@
     ['c8_date_key_distinct', 'count(distinct date_key)', '385', c1],
     ['c8_first_date', 'min(' ~ as_int('calendar_date', text10) ~ ')', "'2019-12-23'", c1],
     ['c8_last_date', 'max(' ~ as_int('calendar_date', text10) ~ ')', "'2021-01-10'", c1],
+    ['role_rows', 'count(*)', '385', role],
+    ['role_date_key_distinct', 'count(distinct order_date_key)', '385', role],
+    ['role_first_date', 'min(' ~ as_int('order_date', text10) ~ ')', "'2019-12-23'", role],
+    ['role_highest_iso_week', 'max(order_iso_week_number)', '53', role],
+    ['role_month_names', 'count(distinct order_month_name)', '12', role],
+    ['role_batch_value', 'max(dbt_batch_id)', "'" ~ invocation_id ~ "'", role],
     ['batch_distinct', 'count(distinct dbt_batch_id)', '1', c1],
     ['batch_value', 'max(dbt_batch_id)', "'" ~ invocation_id ~ "'", c1]
 ] -%}
