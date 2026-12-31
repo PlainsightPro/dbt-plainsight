@@ -1,0 +1,62 @@
+version: 2
+
+seeds:
+  - name: history__source_seed
+    description: Versions of members shaped like a dbt snapshot table; the moments are text.
+    config:
+      column_types:
+        member_id: int
+        label: varchar(50)
+        city: varchar(50)
+        grade: varchar(10)
+        phone: varchar(20)
+        dbt_valid_from: varchar(30)
+        dbt_valid_to: varchar(30)
+
+  - name: history__expected_dimension
+    description: Expected history dimension, written by scripts/expected_history_keys.py.
+    config:
+      column_types:
+        member_key: bigint
+        member_durable_key: bigint
+        valid_from: varchar(30)
+        valid_to: varchar(30)
+        is_current: int
+        label: varchar(50)
+        city: varchar(50)
+        grade: varchar(10)
+        phone: varchar(20)
+
+  - name: history__snapshot_input
+    description: Input of the real dbt snapshot (smoke test).
+    config:
+      column_types:
+        id: int
+        city: varchar(50)
+        grade: varchar(10)
+
+  - name: history__fact_rows
+    description: Fact rows for the as-of lookups, written by scripts/expected_history_keys.py.
+    config:
+      column_types:
+        fact_id: int
+        member_id: int
+        event_date: varchar(10)
+        event_moment: varchar(30)
+
+  - name: history__expected_lookups
+    description: Expected version keys of the as-of lookups, written by scripts/expected_history_keys.py.
+    config:
+      column_types:
+        fact_id: int
+        expected_date_key: bigint
+        expected_moment_key: bigint
+
+  - name: history__bad_periods
+    description: Hand-made history tables with one defect per member, for history_consistent.
+    config:
+      column_types:
+        durable_key: int
+        valid_from: varchar(30)
+        valid_to: varchar(30)
+        is_current: int

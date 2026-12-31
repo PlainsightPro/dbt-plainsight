@@ -1,0 +1,69 @@
+version: 2
+
+macros:
+  - name: dimension_history
+    description: >
+      Generates a type 2 dimension that is still rebuilt completely: one row per version of a
+      member, read from a dbt snapshot or any object with one row per version and validity columns.
+      Only a change in a tracked column opens a new version; the other columns show the member's
+      latest value. Result columns: the key (one per version), the durable key (one per member), the
+      columns, valid_from, valid_to, is_current, dbt_batch_id. Sets no materialization.
+    arguments:
+      - name: source
+        type: any
+        description: A relation (ref, source), or a subquery in parentheses with an alias.
+      - name: key
+        type: any
+        description: >
+          One entry {'<key column>': '<member key of the source>'}. The key column identifies one
+          version.
+      - name: columns
+        type: dict[string, any]
+        description: The columns in output order, specified as for dimension().
+      - name: track
+        type: list[string]
+        description: The columns, by their name in the dimension, whose change opens a new version.
+      - name: durable_key
+        type: optional[string]
+        description: >
+          Name of the column that identifies the member. Default: the key column with _key replaced
+          by _durable_key.
+      - name: where
+        type: optional[string]
+        description: A condition on the source.
+      - name: valid_from
+        type: string
+        description: The column of the source that holds the start of a version. Default dbt_valid_from.
+      - name: valid_to
+        type: string
+        description: The column of the source that holds the end of a version. Default dbt_valid_to.
+      - name: valid_to_current
+        type: optional[string]
+        description: >
+          The value the source uses for "still valid" when that is not a missing value, as an SQL
+          expression.
+
+  - name: test_history_consistent
+    description: >
+      Generic test for a history dimension: per member the periods do not overlap and leave no gap,
+      valid_from lies before valid_to, is_current agrees with valid_to and exactly one version is
+      current.
+    arguments:
+      - name: model
+        type: relation
+        description: The history dimension; dbt fills this in.
+      - name: durable_key
+        type: string
+        description: The column that identifies the member.
+      - name: valid_from
+        type: string
+        description: Name of the column with the start of a version. Default valid_from.
+      - name: valid_to
+        type: string
+        description: Name of the column with the end of a version. Default valid_to.
+      - name: is_current
+        type: string
+        description: Name of the column that marks the current version. Default is_current.
+      - name: require_current
+        type: bool
+        description: Every member must have a current version. Default true.

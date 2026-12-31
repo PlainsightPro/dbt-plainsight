@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  # Case 11: attached where it must pass. member 17 is closed by the source, so no current version.
+  - name: history__dimension
+    data_tests:
+      - dbt_plainsight.history_consistent:
+          durable_key: member_durable_key
+          require_current: false
+  - name: history__dimension_marker
+    data_tests:
+      - dbt_plainsight.history_consistent:
+          durable_key: member_durable_key
+          require_current: false
+  - name: history__dimension_explicit
+    data_tests:
+      - dbt_plainsight.history_consistent:
+          durable_key: member_ref
+          require_current: false
+  - name: history__dimension_where
+    data_tests:
+      - dbt_plainsight.history_consistent:
+          durable_key: member_durable_key
+  - name: history__snapshot_dimension
+    data_tests:
+      - dbt_plainsight.history_consistent:
+          durable_key: item_durable_key
