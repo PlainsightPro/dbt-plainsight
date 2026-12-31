@@ -195,7 +195,10 @@ None of these sets a materialization. The project decides (the standard says
 
 ### `dimension(source, key, columns, where=none)`
 
-- `source`: a relation (`ref(...)`, `source(...)`) or the name of a CTE.
+- `source`: a relation (`ref(...)`, `source(...)`), or a subquery in parentheses with
+  an alias (`"(select ... ) src"`). It is written directly after `from`. A generator
+  starts its own `with` clause, so it cannot follow a CTE of the model; for
+  preparation steps use an ephemeral model, which dbt turns into a CTE itself.
 - `key`: `{'<key column>': '<source column or expression>'}`, cast to bigint.
 - `where`: a condition on the source that says which members are in.
 
@@ -239,11 +242,11 @@ keeps its name and is stamped by this run. No special members.
 
 `columns` lists the calendar columns to take. Without it the macro reads the
 column list of the calendar relation from the database, so the calendar must
-exist when the model is compiled.
+exist when the model is compiled and `source` must be a relation.
 
 ## 8. Generators, extensions
 
-### `calendar(start_date, end_date, languages=[], fiscal_year_start_month=none, fiscal_year_label='end', relative=false, timezone='UTC')`
+### `calendar(start_date, end_date, languages=[], fiscal_year_start_month=none, fiscal_year_label='end', relative=false, timezone='UTC', today=none)`
 
 One row per day from `start_date` to `end_date`, both included. Names come from
 lists inside the package, not from the database's language setting, so every
@@ -268,8 +271,9 @@ Base columns: `date_key`, `calendar_date`, `calendar_year`, `semester_number`,
   `relative_quarter`, `relative_year` (0 = current, -1 = previous) and
   `is_current_day`, `is_current_week`, `is_current_month`,
   `is_current_quarter`, `is_current_year`. "Today" is the start of the dbt run
-  in `timezone`. These columns are only right when the calendar is rebuilt
-  daily.
+  in `timezone`, or the fixed date given as `today` (`'2025-03-15'`), which is
+  meant for tests and reproducible reloads. These columns are only right when
+  the calendar is rebuilt daily.
 
 The last column is `dbt_batch_id`.
 
