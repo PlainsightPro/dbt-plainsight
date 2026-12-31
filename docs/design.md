@@ -538,6 +538,9 @@ snapshots:
   version.
 - A logging problem at run start (a missing right, an unreachable database)
   skips the run, because dbt skips a run whose start hook fails.
+- The log moments are written as UTC text and cast by the database. Databricks
+  reads such a text in the session time zone, so the session time zone must be
+  UTC (its default) for the stored moments to be UTC.
 - dbt-sqlserver 1.9 cannot load a seed whose decimal column holds an empty
   value; the test seeds type such columns as text. This concerns seeds in
   general, not the package's macros.

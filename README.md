@@ -872,6 +872,8 @@ dbt build --vars '{dbt_plainsight_log_environments: [dev], dbt_plainsight_log_mo
   that the updates of parallel threads each find their own row and cannot block each other. Mode `hooks` is
   tested there with four threads.
 - Building the statements costs about half a second per 2,000 nodes.
+- The moments are written as UTC text and cast by the database. Databricks reads such a text in the session
+  time zone, so keep the session time zone at UTC, its default.
 - Known risk, mode `hooks` on Fabric and Databricks: Fabric Warehouse detects write conflicts per table. Two
   threads that update different rows of `fact_dbt_execution` at the same time can conflict (error 24556). The
   Fabric variant of the post-hook retries inside the statement and gives up silently, leaving the row
